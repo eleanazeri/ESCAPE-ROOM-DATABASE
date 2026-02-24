@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% block title %}Escape Rooms - Αρχική{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Διαθέσιμα Escape Rooms</h1>
+    <p>Επιλέξτε ένα δωμάτιο για να δείτε λεπτομέρειες ή να κάνετε κράτηση</p>
+</div>
+
+<div class="rooms-grid">
+    {% for room in rooms %}
+    <div class="room-card">
+        <div class="room-image" style="background: linear-gradient(135deg, 
+            {% if room.difficulty_level == 1 %}#4CAF50, #2E7D32
+            {% elif room.difficulty_level == 2 %}#FF9800, #F57C00
+            {% else %}#f44336, #c62828{% endif %});">
+            <span class="difficulty-badge">
+                {% if room.difficulty_level == 1 %}Easy
+                {% elif room.difficulty_level == 2 %}Medium
+                {% else %}Hard{% endif %}
+            </span>
+        </div>
+
+        <div class="room-content">
+            <h2>{{ room.room_name }}</h2>
+
+            {% if room.room_description %}
+            <p class="room-description">{{ room.room_description }}</p>
+            {% endif %}
+
+            {% if room.themes %}
+            <div class="themes">
+                {% for theme in room.themes %}
+                <span class="theme-tag">{{ theme }}</span>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <div class="room-stats">
+                <div class="stat">
+                    <span class="stat-icon">⏱</span>
+                    <span>{{ room.duration_minutes }} λεπτά</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-icon">👥</span>
+                    <span>έως {{ room.max_players }} άτομα</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-icon">💰</span>
+                    <span>{{ room.price }}€</span>
+                </div>
+            </div>
+
+            <div class="room-rating">
+                {% if room.avg_rating > 0 %}
+                <div class="stars">
+                    {% for i in range(5) %}
+                    {% if i < room.avg_rating|int %} <span class="star filled">★</span>
+                        {% else %}
+                        <span class="star">☆</span>
+                        {% endif %}
+                        {% endfor %}
+                </div>
+                <span class="rating-text">{{ "%.1f"|format(room.avg_rating) }} ({{ room.review_count }} κριτικές)</span>
+                {% else %}
+                <span class="no-rating">Χωρίς κριτικές ακόμα</span>
+                {% endif %}
+            </div>
+
+            <div class="room-actions">
+                <a href="{{ url_for('room_detail', room_id=room.room_id) }}" class="btn btn-secondary">Λεπτομέρειες</a>
+                <a href="{{ url_for('booking') }}?room={{ room.room_id }}" class="btn btn-primary">Κράτηση</a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

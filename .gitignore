@@ -1,0 +1,31 @@
+# Python / Flask
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Virtual Environments
+venv/
+env/
+.venv/
+
+# IDEs / Editors
+.vscode/
+.idea/
+*.swp
+
+# OS generated files
+.DS_Store
+Thumbs.db
+
+# Environment variables
+.env
+
+# IDE
+.vscode/
+.idea/
+*.suo
+*.user
+
+# MySQL Workbench backups
+*.mwb.bak

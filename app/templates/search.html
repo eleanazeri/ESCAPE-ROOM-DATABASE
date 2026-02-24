@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% block title %}Αναζήτηση: {{ query }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Αποτελέσματα Αναζήτησης</h1>
+    <p>Βρέθηκαν {{ rooms|length }} δωμάτια για "{{ query }}"</p>
+</div>
+
+{% if rooms %}
+<div class="rooms-grid">
+    {% for room in rooms %}
+    <div class="room-card">
+        <div class="room-image" style="background: linear-gradient(135deg, 
+            {% if room.difficulty_level == 1 %}#4CAF50, #2E7D32
+            {% elif room.difficulty_level == 2 %}#FF9800, #F57C00
+            {% else %}#f44336, #c62828{% endif %});">
+            <span class="difficulty-badge">
+                {% if room.difficulty_level == 1 %}Easy
+                {% elif room.difficulty_level == 2 %}Medium
+                {% else %}Hard{% endif %}
+            </span>
+        </div>
+
+        <div class="room-content">
+            <h2>{{ room.room_name }}</h2>
+            <p class="room-description">{{ room.room_description or 'Χωρίς περιγραφή' }}</p>
+
+            <div class="room-stats">
+                <div class="stat">
+                    <span>{{ room.duration_minutes }} λεπτά</span>
+                </div>
+                <div class="stat">
+                    <span>{{ room.price }}€</span>
+                </div>
+            </div>
+
+            <div class="room-actions">
+                <a href="{{ url_for('room_detail', room_id=room.room_id) }}" class="btn btn-secondary">Λεπτομέρειες</a>
+                <a href="{{ url_for('booking') }}?room={{ room.room_id }}" class="btn btn-primary">Κράτηση</a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty-state-large">
+    <h2>Δεν βρέθηκαν δωμάτια</h2>
+    <p>Δοκιμάστε διαφορετικούς όρους αναζήτησης</p>
+    <a href="{{ url_for('index') }}" class="btn btn-primary">Δείτε όλα τα δωμάτια</a>
+</div>
+{% endif %}
+{% endblock %}

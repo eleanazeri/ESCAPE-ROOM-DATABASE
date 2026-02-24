@@ -1,0 +1,168 @@
+{% extends 'base.html' %}
+{% block title %}Διαχείριση Δωματίων{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Διαχείριση Δωματίων</h1>
+    <p>Δημιουργία, επεξεργασία και διαγραφή δωματίων escape room</p>
+</div>
+
+<!-- Φόρμα Δημιουργίας Νέου Δωματίου -->
+<div class="card">
+    <h3>➕ Δημιουργία Νέου Δωματίου</h3>
+    <form method="POST" action="{{ url_for('add_room') }}" class="room-form">
+        <div class="form-group">
+            <label>Όνομα Δωματίου *</label>
+            <input type="text" name="room_name" required>
+        </div>
+        <div class="form-group">
+            <label>Περιγραφή *</label>
+            <textarea name="room_description" rows="3" required></textarea>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label>Difficulty Level *</label>
+                <select name="difficulty_level" required>
+                    <option value="Easy">Easy</option>
+                    <option value="Medium">Medium</option>
+                    <option value="Hard">Hard</option>
+                    <option value="Expert">Expert</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Διάρκεια (λεπτά) *</label>
+                <input type="number" name="duration_minutes" min="30" max="180" required>
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label>Min Players *</label>
+                <input type="number" name="min_players" min="1" max="10" required>
+            </div>
+            <div class="form-group">
+                <label>Max Players *</label>
+                <input type="number" name="max_players" min="1" max="20" required>
+            </div>
+            <div class="form-group">
+                <label>Τιμή (€) *</label>
+                <input type="number" step="0.01" name="price" min="0" required>
+            </div>
+        </div>
+        <button type="submit" class="btn btn-success">Δημιουργία Δωματίου</button>
+    </form>
+</div>
+
+<!-- Λίστα Υπαρχόντων Δωματίων -->
+<div class="card">
+    <h3>Λίστα Δωματίων</h3>
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Όνομα</th>
+                <th>Difficulty</th>
+                <th>Παίκτες</th>
+                <th>Διάρκεια</th>
+                <th>Τιμή</th>
+                <th>Themes</th>
+                <th>Hints</th>
+                <th>Κρατήσεις</th>
+                <th>Ενέργειες</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for room in rooms %}
+            <tr>
+                <td>{{ room.room_id }}</td>
+                <td><strong>{{ room.room_name }}</strong></td>
+                <td><span class="badge-medium">{{ room.difficulty_level }}</span></td>
+                <td>{{ room.min_players }}-{{ room.max_players }}</td>
+                <td>{{ room.duration_minutes }}'</td>
+                <td>{{ room.price }}€</td>
+                <td>{{ room.themes | join(', ') if room.themes else '-' }}</td>
+                <td>{{ room.hint_count }}</td>
+                <td>{{ room.booking_count }}</td>
+                <td class="actions">
+                    <button onclick="showEditRoomForm({{ room.room_id }}, '{{ room.room_name }}', `{{ room.room_description | replace('\n', ' ') | replace('`', '') }}`, '{{ room.difficulty_level }}', {{ room.min_players }}, {{ room.max_players }}, {{ room.duration_minutes }}, {{ room.price }})"
+                        class="btn-sm btn-primary">Edit</button>
+                    <a href="{{ url_for('delete_room', room_id=room.room_id) }}"
+                        onclick="return confirm('Είστε σίγουροι ότι θέλετε να διαγράψετε το δωμάτιο {{ room.room_name }}?')"
+                        class="btn-sm btn-danger">Delete</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Modal για Επεξεργασία Δωματίου -->
+<div id="editRoomModal" style="display:none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: white; padding: 30px; border-radius: 10px; box-shadow: 0 10px 40px rgba(0,0,0,0.3); z-index: 1000; max-width: 700px; width: 90%; max-height: 90vh; overflow-y: auto;">
+    <h3>Επεξεργασία Δωματίου</h3>
+    <form id="editRoomForm" method="POST">
+        <div class="form-group">
+            <label>Όνομα Δωματίου *</label>
+            <input type="text" name="room_name" id="edit_room_name" required>
+        </div>
+        <div class="form-group">
+            <label>Περιγραφή *</label>
+            <textarea name="room_description" id="edit_room_description" rows="3" required></textarea>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label>Difficulty Level *</label>
+                <select name="difficulty_level" id="edit_difficulty_level" required>
+                    <option value="Easy">Easy</option>
+                    <option value="Medium">Medium</option>
+                    <option value="Hard">Hard</option>
+                    <option value="Expert">Expert</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Διάρκεια (λεπτά) *</label>
+                <input type="number" name="duration_minutes" id="edit_duration_minutes" min="30" max="180" required>
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label>Min Players *</label>
+                <input type="number" name="min_players" id="edit_min_players" min="1" max="10" required>
+            </div>
+            <div class="form-group">
+                <label>Max Players *</label>
+                <input type="number" name="max_players" id="edit_max_players" min="1" max="20" required>
+            </div>
+            <div class="form-group">
+                <label>Τιμή (€) *</label>
+                <input type="number" step="0.01" name="price" id="edit_price" min="0" required>
+            </div>
+        </div>
+        <div style="display: flex; gap: 10px; margin-top: 20px;">
+            <button type="submit" class="btn btn-primary">Αποθήκευση</button>
+            <button type="button" onclick="closeEditRoomForm()" class="btn btn-secondary">Ακύρωση</button>
+        </div>
+    </form>
+</div>
+<div id="roomModalOverlay" onclick="closeEditRoomForm()" style="display:none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 999;"></div>
+
+<a href="{{ url_for('manager') }}" class="btn btn-secondary">← Πίσω στο Dashboard</a>
+
+<script>
+function showEditRoomForm(roomId, name, description, difficulty, minPlayers, maxPlayers, duration, price) {
+    document.getElementById('editRoomForm').action = '/manager/rooms/edit/' + roomId;
+    document.getElementById('edit_room_name').value = name;
+    document.getElementById('edit_room_description').value = description;
+    document.getElementById('edit_difficulty_level').value = difficulty;
+    document.getElementById('edit_min_players').value = minPlayers;
+    document.getElementById('edit_max_players').value = maxPlayers;
+    document.getElementById('edit_duration_minutes').value = duration;
+    document.getElementById('edit_price').value = price;
+    document.getElementById('editRoomModal').style.display = 'block';
+    document.getElementById('roomModalOverlay').style.display = 'block';
+}
+
+function closeEditRoomForm() {
+    document.getElementById('editRoomModal').style.display = 'none';
+    document.getElementById('roomModalOverlay').style.display = 'none';
+}
+</script>
+{% endblock %}

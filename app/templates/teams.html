@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block title %}Ομάδες{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Ομάδες Παικτών</h1>
+    <p>Λίστα όλων των ομάδων</p>
+</div>
+
+<div class="teams-grid">
+    {% for team in teams %}
+    <div class="card team-card">
+        <h3>{{ team.team_name }}</h3>
+        <p class="team-date">Δημιουργήθηκε: {{ team.team_created_date }}</p>
+
+        <div class="team-members">
+            <h4>Μέλη ({{ team.member_count }})</h4>
+            {% if team.members %}
+            <ul>
+                {% for member in team.members %}
+                <li>{{ member.first_name }} {{ member.last_name }} ({{ member.username }})</li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <p class="empty-state">Χωρίς μέλη</p>
+            {% endif %}
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

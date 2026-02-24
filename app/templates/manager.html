@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+{% block title %}Manager Dashboard{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Manager Dashboard</h1>
+    <p>Επισκόπηση εσόδων και στατιστικών</p>
+</div>
+
+<div class="dashboard-grid">
+    <!-- Συνολικά Έσοδα -->
+    <div class="card stat-card">
+        <h3>Συνολικά Έσοδα</h3>
+        <div class="big-number">{{ revenue.total if revenue.total else 0 }}€</div>
+        <p class="stat-label">από πληρωμένες κρατήσεις</p>
+    </div>
+
+    <!-- Στατιστικά Κρατήσεων -->
+    <div class="card stat-card">
+        <h3>Κρατήσεις</h3>
+        <div class="booking-stats">
+            {% for stat in booking_stats %}
+            <div class="stat-item">
+                <span class="status-{{ stat.booking_status }}">{{ stat.booking_status }}</span>
+                <span class="count">{{ stat.count }}</span>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Έσοδα ανά Δωμάτιο -->
+    <div class="card">
+        <h3>Έσοδα ανά Δωμάτιο</h3>
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Δωμάτιο</th>
+                    <th>Κρατήσεις</th>
+                    <th>Έσοδα</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for room in room_revenues %}
+                <tr>
+                    <td>{{ room.room_name }}</td>
+                    <td>{{ room.booking_count }}</td>
+                    <td>{{ room.room_revenue or 0 }}€</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Leaderboard -->
+    <div class="card">
+        <h3>Top Players</h3>
+        {% if leaderboard %}
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Username</th>
+                    <th>Score</th>
+                    <th>Χρόνος</th>
+                    <th>Αποτέλεσμα</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for player in leaderboard %}
+                <tr>
+                    <td>{{ loop.index }}</td>
+                    <td>{{ player.username }}</td>
+                    <td class="score">{{ player.score }}</td>
+                    <td>{{ player.completion_time }}' </td>
+                    <td><span class="status-{{ 'win' if player.game_result == 'Win' else 'loss' }}">{{
+                            player.game_result }}</span></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p class="empty-state">Δεν υπάρχουν δεδομένα ακόμα</p>
+        {% endif %}
+    </div>
+</div>
+
+<div class="manager-actions">
+    <a href="{{ url_for('manager_users') }}" class="btn btn-primary">👥 Διαχείριση Χρηστών</a>
+    <a href="{{ url_for('manager_rooms') }}" class="btn btn-primary">🚪 Διαχείριση Δωματίων</a>
+    <a href="{{ url_for('manager_bookings') }}" class="btn btn-primary">📅 Διαχείριση Κρατήσεων</a>
+</div>
+{% endblock %}

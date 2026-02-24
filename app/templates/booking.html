@@ -1,0 +1,126 @@
+{% extends 'base.html' %}
+{% block title %}Νέα Κράτηση{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Νέα Κράτηση</h1>
+    <p>Επιλέξτε δωμάτιο, ημερομηνία και ώρα</p>
+</div>
+
+<div class="booking-form-container">
+    <form method="POST" class="booking-form card">
+        <input type="hidden" name="user_id" value="{{ session.get('user_id') }}">
+        
+        <div class="form-group">
+            <label for="room_id">Δωμάτιο</label>
+            <select name="room_id" id="room_id" required onchange="updateTimeslots()">
+                <option value="">-- Επιλέξτε δωμάτιο --</option>
+                {% for room in rooms %}
+                <option value="{{ room.room_id }}" data-price="{{ room.price }}"
+                    data-duration="{{ room.duration_minutes }}" {% if request.args.get('room')==room.room_id|string
+                    %}selected{% endif %}>
+                    {{ room.room_name }} ({{ room.duration_minutes }}' - {{ room.price }}€)
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="booking_date">Ημερομηνία</label>
+            <input type="date" name="booking_date" id="booking_date" required
+                min="{{ now().strftime('%Y-%m-%d') if now is defined else '' }}">
+        </div>
+
+        <div class="form-group">
+            <label for="slot_hour">Διαθέσιμη Ώρα</label>
+            <select name="slot_hour" id="slot_hour" required>
+                <option value="">-- Πρώτα επιλέξτε δωμάτιο --</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="num_players">Αριθμός Παικτών</label>
+            <input type="number" name="num_players" id="num_players" min="2" max="8" value="2" required>
+        </div>
+
+        <div class="booking-summary card-inner" id="booking-summary" style="display: none;">
+            <h4>Σύνοψη Κράτησης</h4>
+            <div class="summary-item">
+                <span>Δωμάτιο:</span>
+                <span id="summary-room">-</span>
+            </div>
+            <div class="summary-item">
+                <span>Ημερομηνία:</span>
+                <span id="summary-date">-</span>
+            </div>
+            <div class="summary-item">
+                <span>Ώρα:</span>
+                <span id="summary-time">-</span>
+            </div>
+            <div class="summary-item total">
+                <span>Τιμή:</span>
+                <span id="summary-price">-</span>
+            </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block">Επιβεβαίωση Κράτησης</button>
+    </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Time slots per room from Flask
+    const timeslots = {{ timeslots| tojson | safe }};
+
+    function updateTimeslots() {
+        const roomSelect = document.getElementById('room_id');
+        const slotSelect = document.getElementById('slot_hour');
+        const roomId = roomSelect.value;
+
+        // Clear current options
+        slotSelect.innerHTML = '<option value="">-- Επιλέξτε ώρα --</option>';
+
+        if (roomId && timeslots[roomId]) {
+            timeslots[roomId].forEach(function (slot) {
+                const option = document.createElement('option');
+                option.value = slot;
+                option.textContent = slot;
+                slotSelect.appendChild(option);
+            });
+        }
+
+        updateSummary();
+    }
+
+    function updateSummary() {
+        const roomSelect = document.getElementById('room_id');
+        const dateInput = document.getElementById('booking_date');
+        const slotSelect = document.getElementById('slot_hour');
+        const summary = document.getElementById('booking-summary');
+
+        if (roomSelect.value && dateInput.value && slotSelect.value) {
+            const selectedRoom = roomSelect.options[roomSelect.selectedIndex];
+            document.getElementById('summary-room').textContent = selectedRoom.textContent.split('(')[0].trim();
+            document.getElementById('summary-date').textContent = dateInput.value;
+            document.getElementById('summary-time').textContent = slotSelect.value;
+            document.getElementById('summary-price').textContent = selectedRoom.dataset.price + '€';
+            summary.style.display = 'block';
+        } else {
+            summary.style.display = 'none';
+        }
+    }
+
+    // Event listeners
+    document.getElementById('booking_date').addEventListener('change', updateSummary);
+    document.getElementById('slot_hour').addEventListener('change', updateSummary);
+
+    // Set min date to today
+    document.getElementById('booking_date').min = new Date().toISOString().split('T')[0];
+
+    // If room is pre-selected via URL
+    {% if request.args.get('room') %}
+    updateTimeslots();
+    {% endif %}
+</script>
+{% endblock %}

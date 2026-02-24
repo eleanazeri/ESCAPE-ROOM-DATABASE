@@ -1,0 +1,104 @@
+{% extends 'base.html' %}
+{% block title %}{{ room.room_name }} - Λεπτομέρειες{% endblock %}
+
+{% block content %}
+<div class="room-detail">
+    <div class="room-header" style="background: linear-gradient(135deg, 
+        {% if room.difficulty_level == 1 %}#4CAF50, #2E7D32
+        {% elif room.difficulty_level == 2 %}#FF9800, #F57C00
+        {% else %}#f44336, #c62828{% endif %});">
+        <h1>{{ room.room_name }}</h1>
+        <span class="difficulty-badge large">
+            {% if room.difficulty_level == 1 %}Easy
+            {% elif room.difficulty_level == 2 %}Medium
+            {% else %}Hard{% endif %}
+        </span>
+    </div>
+
+    <div class="room-info-grid">
+        <div class="room-main-info">
+            <div class="card">
+                <h3>Περιγραφή</h3>
+                <p>{{ room.room_description or 'Δεν υπάρχει περιγραφή.' }}</p>
+
+                {% if room.themes %}
+                <h4>Θεματικές</h4>
+                <div class="themes">
+                    {% for theme in room.themes %}
+                    <span class="theme-tag">{{ theme }}</span>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="card">
+                <h3>Πληροφορίες</h3>
+                <div class="info-list">
+                    <div class="info-item">
+                        <span class="label">Διάρκεια:</span>
+                        <span class="value">{{ room.duration_minutes }} λεπτά</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="label">Παίκτες:</span>
+                        <span class="value">{{ room.min_players or 2 }} - {{ room.max_players }} άτομα</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="label">Τιμή:</span>
+                        <span class="value price">{{ room.price }}€</span>
+                    </div>
+                </div>
+                <a href="{{ url_for('booking') }}?room={{ room.room_id }}" class="btn btn-primary btn-block">Κάντε
+                    Κράτηση</a>
+            </div>
+        </div>
+
+        <div class="room-reviews">
+            <div class="card">
+                <div class="reviews-header">
+                    <h3>Κριτικές</h3>
+                    {% if rating_info and rating_info.avg_rating %}
+                    <div class="avg-rating">
+                        <span class="big-rating">{{ "%.1f"|format(rating_info.avg_rating) }}</span>
+                        <div class="stars">
+                            {% for i in range(5) %}
+                            {% if i < rating_info.avg_rating|int %} <span class="star filled">★</span>
+                                {% else %}
+                                <span class="star">☆</span>
+                                {% endif %}
+                                {% endfor %}
+                        </div>
+                        <span class="review-count">{{ rating_info.count }} κριτικές</span>
+                    </div>
+                    {% endif %}
+                </div>
+
+                {% if reviews %}
+                <div class="reviews-list">
+                    {% for review in reviews %}
+                    <div class="review-item">
+                        <div class="review-header">
+                            <span class="reviewer">{{ review.username }}</span>
+                            <span class="review-date">{{ review.review_date }}</span>
+                        </div>
+                        <div class="review-rating">
+                            {% for i in range(5) %}
+                            {% if i < review.rating|int %} <span class="star filled">★</span>
+                                {% else %}
+                                <span class="star">☆</span>
+                                {% endif %}
+                                {% endfor %}
+                        </div>
+                        <p class="review-comment">{{ review.comment }}</p>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="no-reviews">Δεν υπάρχουν κριτικές ακόμα. Κάντε κράτηση και γίνετε ο πρώτος!</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<a href="{{ url_for('index') }}" class="btn btn-secondary">← Πίσω στα δωμάτια</a>
+{% endblock %}

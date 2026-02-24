@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+{% block title %}Διαχείριση Κρατήσεων{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Διαχείριση Κρατήσεων</h1>
+    <p>Επισκόπηση και διαχείριση όλων των κρατήσεων και πληρωμών</p>
+</div>
+
+<div class="card">
+    <h3>Όλες οι Κρατήσεις</h3>
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Ημερομηνία & Ώρα</th>
+                <th>Δωμάτιο</th>
+                <th>Χρήστης</th>
+                <th>Παίκτες</th>
+                <th>Δημιουργήθηκε</th>
+                <th>Status</th>
+                <th>Πληρωμή</th>
+                <th>Ενέργειες</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for b in bookings %}
+            <tr>
+                <td>#{{ b.booking_id }}</td>
+                <td>{{ b.start_time }}</td>
+                <td><strong>{{ b.room_name }}</strong></td>
+                <td>{{ b.username }}</td>
+                <td>{{ b.num_players }}</td>
+                <td>{{ b.booking_created_at }}</td>
+                <td><span class="status-{{ b.booking_status }}">{{ b.booking_status }}</span></td>
+                <td>
+                    <span class="status-{{ 'paid' if b.payment_status == 'Paid' else 'unpaid' }}">
+                        {{ b.payment_status or 'N/A' }}
+                    </span>
+                    {% if b.payment_status and b.payment_id %}
+                    <div style="margin-top: 5px;">
+                        {% if b.payment_status != 'Paid' %}
+                        <a href="{{ url_for('change_payment_status', payment_id=b.payment_id, status='Paid') }}"
+                            class="btn-sm btn-success">✓ Paid</a>
+                        {% endif %}
+                        {% if b.payment_status == 'Paid' %}
+                        <a href="{{ url_for('change_payment_status', payment_id=b.payment_id, status='Refunded') }}"
+                            class="btn-sm btn-warning">↩ Refund</a>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                </td>
+                <td class="actions">
+                    {% if b.booking_status == 'pending' %}
+                    <a href="{{ url_for('change_booking_status', booking_id=b.booking_id, status='confirmed') }}"
+                        class="btn-sm btn-success">Confirm</a>
+                    {% endif %}
+                    {% if b.booking_status == 'confirmed' %}
+                    <a href="{{ url_for('change_booking_status', booking_id=b.booking_id, status='completed') }}"
+                        class="btn-sm btn-primary">Complete</a>
+                    {% endif %}
+                    {% if b.booking_status not in ['cancelled', 'completed'] %}
+                    <a href="{{ url_for('change_booking_status', booking_id=b.booking_id, status='cancelled') }}"
+                        onclick="return confirm('Ακύρωση κράτησης #{{ b.booking_id }}?')"
+                        class="btn-sm btn-danger">Cancel</a>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<a href="{{ url_for('manager') }}" class="btn btn-secondary">← Πίσω στο Dashboard</a>
+{% endblock %}

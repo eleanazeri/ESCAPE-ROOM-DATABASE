@@ -1,0 +1,156 @@
+{% extends 'base.html' %}
+{% block title %}Χρήστες{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Διαχείριση Χρηστών</h1>
+    <p>Λίστα όλων των χρηστών του συστήματος</p>
+</div>
+
+<!-- Φόρμα Δημιουργίας Νέου Χρήστη -->
+<div class="card">
+    <h3>➕ Δημιουργία Νέου Χρήστη</h3>
+    <form method="POST" action="{{ url_for('add_user') }}" class="user-form">
+        <div class="form-row">
+            <div class="form-group">
+                <label>Username *</label>
+                <input type="text" name="username" required>
+            </div>
+            <div class="form-group">
+                <label>Password *</label>
+                <input type="password" name="password" required>
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label>Email *</label>
+                <input type="email" name="email" required>
+            </div>
+            <div class="form-group">
+                <label>Role *</label>
+                <select name="role" required>
+                    <option value="player">Player</option>
+                    <option value="gamemaster">GameMaster</option>
+                    <option value="manager">Manager</option>
+                </select>
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label>Όνομα *</label>
+                <input type="text" name="first_name" required>
+            </div>
+            <div class="form-group">
+                <label>Επώνυμο *</label>
+                <input type="text" name="last_name" required>
+            </div>
+        </div>
+        <div class="form-group">
+            <label>Τηλέφωνο</label>
+            <input type="text" name="phone">
+        </div>
+        <button type="submit" class="btn btn-success">Δημιουργία Χρήστη</button>
+    </form>
+</div>
+
+<!-- Λίστα Υπαρχόντων Χρηστών -->
+<div class="card">
+    <h3>Λίστα Χρηστών</h3>
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Username</th>
+                <th>Ονοματεπώνυμο</th>
+                <th>Email</th>
+                <th>Τηλέφωνο</th>
+                <th>Role</th>
+                <th>Εγγραφή</th>
+                <th>Κρατήσεις</th>
+                <th>Ομάδες</th>
+                <th>Ενέργειες</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for user in users %}
+            <tr>
+                <td>{{ user.user_id }}</td>
+                <td><strong>{{ user.username }}</strong></td>
+                <td>{{ user.first_name }} {{ user.last_name }}</td>
+                <td>{{ user.email }}</td>
+                <td>{{ user.phone or '-' }}</td>
+                <td><span class="role-{{ user.role }}">{{ user.role }}</span></td>
+                <td>{{ user.registration_date }}</td>
+                <td>{{ user.booking_count }}</td>
+                <td>{{ user.team_count }}</td>
+                <td class="actions">
+                    <button onclick="showEditForm({{ user.user_id }}, '{{ user.email }}', '{{ user.first_name }}', '{{ user.last_name }}', '{{ user.phone or '' }}', '{{ user.role }}')"
+                        class="btn-sm btn-primary">Edit</button>
+                    <a href="{{ url_for('delete_user', user_id=user.user_id) }}"
+                        onclick="return confirm('Είστε σίγουροι ότι θέλετε να διαγράψετε τον χρήστη {{ user.username }}?')"
+                        class="btn-sm btn-danger">Delete</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Modal για Επεξεργασία -->
+<div id="editModal" style="display:none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: white; padding: 30px; border-radius: 10px; box-shadow: 0 10px 40px rgba(0,0,0,0.3); z-index: 1000; max-width: 600px; width: 90%;">
+    <h3>Επεξεργασία Χρήστη</h3>
+    <form id="editForm" method="POST">
+        <div class="form-group">
+            <label>Email *</label>
+            <input type="email" name="email" id="edit_email" required>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label>Όνομα *</label>
+                <input type="text" name="first_name" id="edit_first_name" required>
+            </div>
+            <div class="form-group">
+                <label>Επώνυμο *</label>
+                <input type="text" name="last_name" id="edit_last_name" required>
+            </div>
+        </div>
+        <div class="form-group">
+            <label>Τηλέφωνο</label>
+            <input type="text" name="phone" id="edit_phone">
+        </div>
+        <div class="form-group">
+            <label>Role *</label>
+            <select name="role" id="edit_role" required>
+                <option value="player">Player</option>
+                <option value="gamemaster">GameMaster</option>
+                <option value="manager">Manager</option>
+            </select>
+        </div>
+        <div style="display: flex; gap: 10px; margin-top: 20px;">
+            <button type="submit" class="btn btn-primary">Αποθήκευση</button>
+            <button type="button" onclick="closeEditForm()" class="btn btn-secondary">Ακύρωση</button>
+        </div>
+    </form>
+</div>
+<div id="modalOverlay" onclick="closeEditForm()" style="display:none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 999;"></div>
+
+<a href="{{ url_for('manager') }}" class="btn btn-secondary">← Πίσω στο Dashboard</a>
+
+<script>
+function showEditForm(userId, email, firstName, lastName, phone, role) {
+    document.getElementById('editForm').action = '/manager/users/edit/' + userId;
+    document.getElementById('edit_email').value = email;
+    document.getElementById('edit_first_name').value = firstName;
+    document.getElementById('edit_last_name').value = lastName;
+    document.getElementById('edit_phone').value = phone;
+    document.getElementById('edit_role').value = role;
+    document.getElementById('editModal').style.display = 'block';
+    document.getElementById('modalOverlay').style.display = 'block';
+}
+
+function closeEditForm() {
+    document.getElementById('editModal').style.display = 'none';
+    document.getElementById('modalOverlay').style.display = 'none';
+}
+</script>
+{% endblock %}
